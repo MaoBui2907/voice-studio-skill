@@ -44,7 +44,7 @@ Preset VI: nữ `Mai Anh` (mặc định), nam `Minh Quân`. Bảng voice đầy
 sh tests/selfcheck.sh
 ```
 
-Sinh file thật, đo bằng `ffprobe`, kiểm cả ca âm tính (thiếu engine → exit `3`, không fallback). Exit `0` = toàn bộ PASS. Không gọi mạng.
+Sinh file thật, đo bằng `ffprobe`, kiểm cả ca âm tính (thiếu engine → exit `3`, không fallback) — tất cả qua wrapper, kèm ca so sánh exit code của wrapper với `tts`. Exit `0` = toàn bộ PASS. Không gọi mạng.
 
 ## License
 

@@ -169,4 +169,4 @@ Chỉ đổi các biến này khi debug hoặc kiểm ca âm tính. Sản xuất
 sh tests/selfcheck.sh
 ```
 
-In `PASS`/`FAIL` từng ca kèm lý do, exit `!= 0` nếu có `FAIL`. Ca gồm: sinh `vi` + `en` thật và đo bằng `ffprobe`, đọc text dài qua stdin, thiếu engine `vi`/`en` → exit `3` không sinh file không fallback, text rỗng → exit `1`, voice sai → exit `2`, wrapper chặn file sai định dạng → exit `4`, thiếu `tts` → exit `5`.
+In `PASS`/`FAIL` từng ca kèm lý do, exit `!= 0` nếu có `FAIL`. 15 ca: sinh `vi` + `en` thật và đo bằng `ffprobe`, đọc text dài qua stdin, **mọi ca âm tính đều đi qua wrapper** — thiếu engine `vi`/`en` → exit `3` không sinh file không fallback, text rỗng → exit `1`, voice sai → exit `2`, `--lang fr` → exit `2`, so sánh `rc` của `tts` với `rc` của wrapper cho từng ca để bắt wrapper nuốt exit code, wrapper chặn file sai định dạng → exit `4`, thiếu `tts` → exit `5`.
