@@ -38,9 +38,8 @@ parse_args() {
       --lang) [ $# -ge 2 ] || die "thieu gia tri sau --lang" 2; lang=$2; shift 2 ;;
       -o | --out) [ $# -ge 2 ] || die "thieu gia tri sau $1" 2; out=$2; shift 2 ;;
       --voice) [ $# -ge 2 ] || die "thieu gia tri sau --voice" 2; shift 2 ;;
-      --lang=*) lang=${1#--lang=}; shift ;;
-      --out=*) out=${1#--out=}; shift ;;
-      --voice=*) shift ;;
+      # tts khong nhan dang --opt=value; bao loi ro thay vi parse roi bo khong dung.
+      --lang=* | --out=* | --voice=*) die "dang --opt=value khong duoc ho tro, dung '--opt value': $1" 2 ;;
       -h | --help) usage; exit 0 ;;
       --) shift; break ;;
       *) shift ;;

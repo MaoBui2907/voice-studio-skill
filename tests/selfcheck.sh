@@ -159,6 +159,53 @@ else
   bad "wrapper file sai dinh dang: exit $rc (mong 4), dinh dang '$(fmt_of "$out")'" "$err"
 fi
 
+# --- Ca am tinh: moi ca sai DUNG MOT thuoc tinh file ra => exit 4 + dung thong bao ---
+# Tach rieng tung assert cua wrapper (byte, sample rate, kenh, sample format): bo bat ky
+# assert nao trong scripts/tts.sh cung phai lam mot ca duoi day FAIL.
+stub2=$TMP/stub-one-defect
+cat >"$stub2" <<'EOF'
+#!/bin/sh
+out=""
+while [ $# -gt 0 ]; do case $1 in -o|--out) out=$2; shift 2 ;; *) shift ;; esac; done
+[ -n "$out" ] || exit 2
+if [ "${STUB_EMPTY:-}" = 1 ]; then : >"$out"; exit 0; fi
+ffmpeg -nostdin -v error -f lavfi -i "sine=frequency=440:duration=0.3:sample_rate=${STUB_RATE:-24000}" \
+  -ac "${STUB_CH:-1}" -c:a "${STUB_CODEC:-pcm_s16le}" -y "$out" || exit 2
+EOF
+chmod +x "$stub2"
+one_defect() { # $1=nhan $2=pattern thong bao mong doi, env STUB_* chon thuoc tinh sai
+  out=$TMP/one-$1.wav
+  err=$(STUB_RATE="${STUB_RATE:-}" STUB_CH="${STUB_CH:-}" STUB_CODEC="${STUB_CODEC:-}" \
+    STUB_EMPTY="${STUB_EMPTY:-}" TTS_BIN="$stub2" sh "$TTS_SH" --lang vi -o "$out" "test" 2>&1)
+  rc=$?
+  if [ "$rc" -eq 4 ] && printf '%s' "$err" | grep -q "$2"; then
+    ok "file ra sai ($1): exit 4, thong bao khop '$2'"
+  else
+    bad "file ra sai ($1): exit $rc (mong 4), thong bao mong khop '$2' — gap '$err'" ""
+  fi
+}
+# stub ffprobe "de dai": file 0 byte van bao s16/24000/1, de ca file-rong chi con assert
+# kich thuoc bat. Khong co no, ffprobe tu choi file rong nen assert :68 khong bao gio la
+# nguyen nhan duy nhat cua exit 4 (mutation se xanh gia).
+mkdir -p "$TMP/fakebin"
+printf '#!/bin/sh\nprintf "s16,24000,1\\n"\n' >"$TMP/fakebin/ffprobe"
+chmod +x "$TMP/fakebin/ffprobe"
+STUB_RATE=16000 STUB_CH= one_defect "rate sai (16000 mono s16)" "sample rate sai"
+STUB_RATE= STUB_CH=2 one_defect "kenh sai (24000 stereo s16)" "phai la mono"
+STUB_RATE= STUB_CH= STUB_CODEC=pcm_s32le one_defect "sample format sai (24000 mono s32)" "sample format sai"
+STUB_RATE= STUB_CH= STUB_CODEC= STUB_EMPTY=1 PATH="$TMP/fakebin:$PATH" \
+  one_defect "file rong (0 byte)" "rong (0 byte)"
+
+# --- Ca am tinh: dang --opt=value bi tu choi ro rang => exit 2, khong sinh file ---
+out=$TMP/eq-form.wav
+err=$(sh "$TTS_SH" --lang=vi --out="$out" "test" 2>&1)
+rc=$?
+if [ "$rc" -eq 2 ] && [ ! -e "$out" ] && printf '%s' "$err" | grep -q 'dang --opt=value'; then
+  ok "dang --opt=value: exit 2 kem thong bao ro, khong sinh file"
+else
+  bad "dang --opt=value: exit $rc (mong 2) kem thong bao 'dang --opt=value' — gap '$err'" ""
+fi
+
 # --- Ca am tinh: thieu tts => exit 5 ---
 err=$(TTS_BIN="$TMP/khong-ton-tai" sh "$TTS_SH" --lang vi -o "$TMP/x.wav" "test" 2>&1)
 rc=$?

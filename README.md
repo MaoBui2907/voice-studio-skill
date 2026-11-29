@@ -68,6 +68,11 @@ Cả hai **được dùng cho video demo thương mại**. OpenRAIL-M yêu cầu
 
 Không retry y nguyên khi exit `1`/`2`/`3`.
 
+Giới hạn đã biết:
+
+- Chỉ nhận dạng `--lang vi`; `--lang=vi` bị từ chối rõ ràng (exit `2`) — `tts` cũng vậy.
+- Nếu `TTS_BIN` là binary khác `tts` thật và nó ghi file dở rồi exit khác `0`, wrapper để nguyên file đó (không xoá dữ liệu người dùng). `tts` thật ghi file tạm rồi `mv` khi thành công.
+
 ## Ranh giới
 
 - Skill **không** chứa model, không chứa logic suy luận. Model sống trong image runner.

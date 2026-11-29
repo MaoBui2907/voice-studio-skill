@@ -120,6 +120,11 @@ Quy tắc:
 - **Không retry mù.** Exit `1`/`2` là lỗi input: retry y nguyên chỉ tốn thời gian. Chỉ retry khi lỗi rõ ràng là tạm thời, và ghi lại số lần.
 - Exit khác `0` thì **không** dùng file ra (kể cả khi file tồn tại từ lần chạy trước — xoá hoặc đổi tên trước khi chạy lại nếu cần chắc chắn).
 
+Giới hạn đã biết:
+
+- Wrapper chỉ chuyển tiếp dạng `--lang vi`, không nhận `--lang=vi` (báo lỗi rõ, exit `2`). `tts` cũng không nhận dạng `=`.
+- Nếu `TTS_BIN` trỏ binary khác `tts` thật và binary đó ghi một phần file rồi exit khác `0`, wrapper để nguyên file dở (không xoá — để không phá dữ liệu người dùng). `tts` thật ghi file tạm rồi `mv` khi thành công, nên không xảy ra.
+
 ## License từng model
 
 | Ngôn ngữ | Engine | Code | Weights | Dùng cho video demo thương mại |
